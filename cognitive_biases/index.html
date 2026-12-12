@@ -1,0 +1,693 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Twelve small games about how minds go wrong in predictable ways. Play first; learn the name of the trap after.">
+<meta property="og:title" content="Traps: a playable field guide to cognitive biases">
+<meta property="og:description" content="Dice, grids of patients, bullet-riddled bombers and a secret rule. Play first; learn the name of the trap after.">
+<title>Traps: a playable field guide to cognitive biases</title>
+<style>
+:root{
+  --bg:#0f1218; --panel:#171c25; --panel2:#1d2430; --line:#2a3140;
+  --ink:#ece7db; --dim:#98a1b0; --amber:#f2b84b; --teal:#56cfc3; --red:#ef6a5e; --green:#45c486;
+  --serif:"Iowan Old Style","Palatino Linotype",Palatino,Georgia,serif;
+  --sans:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+  --mono:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 var(--sans);-webkit-font-smoothing:antialiased}
+a{color:var(--teal)}
+main{max-width:720px;margin:0 auto;padding:0 20px 140px}
+[hidden]{display:none!important}
+
+.top{position:sticky;top:0;z-index:5;background:rgba(15,18,24,.88);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+.top-in{max-width:720px;margin:0 auto;padding:10px 20px;display:flex;align-items:center;gap:14px}
+.top a{font:12px var(--mono);letter-spacing:.08em;color:var(--dim);text-decoration:none}
+.top a:hover{color:var(--ink)}
+.pips{display:flex;gap:6px;margin-left:auto}
+.pip{width:9px;height:9px;border-radius:50%;border:1px solid #445065;transition:background .6s,border-color .6s}
+.pip.on{background:var(--amber);border-color:var(--amber)}
+
+.hero{padding:88px 0 40px}
+.hero .kicker{font:12px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--amber)}
+.hero h1{font:600 clamp(44px,9vw,76px)/1.02 var(--serif);margin:14px 0 22px;letter-spacing:-.02em}
+.hero p{font-size:20px;color:var(--dim);max-width:34em;margin:0 0 10px}
+.hero p b{color:var(--ink);font-weight:500}
+
+.ch{padding:64px 0 28px;border-top:1px solid var(--line)}
+.ch-num{font:12px var(--mono);letter-spacing:.2em;color:var(--dim)}
+.ch h2{font:600 clamp(28px,5vw,38px)/1.15 var(--serif);margin:8px 0 18px;letter-spacing:-.01em}
+.ch.done{padding:26px 0 22px}
+.ch.done h2{font-size:22px;margin:4px 0 6px;color:var(--dim)}
+.ch.done .sum{display:flex;gap:14px;align-items:baseline;flex-wrap:wrap}
+.ch.done .sum b{font:600 20px var(--serif);color:var(--amber)}
+
+.body>*{animation:rise .55s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.body p{margin:0 0 14px}
+.dim{color:var(--dim)} .small{font-size:14px}
+.big{font:600 clamp(26px,5vw,34px)/1.2 var(--serif);margin:10px 0 16px}
+.big em{font-style:normal;color:var(--amber)}
+b{font-weight:600}
+
+.btn{font:inherit;font-size:16px;color:var(--ink);background:var(--panel2);border:1px solid #3a4558;border-radius:10px;padding:11px 18px;cursor:pointer;transition:background .15s,border-color .15s,transform .05s;text-align:left}
+.btn:hover:not(:disabled){background:#283244;border-color:#56637b}
+.btn:active:not(:disabled){transform:translateY(1px)}
+.btn:focus-visible,.track:focus-visible,canvas:focus-visible{outline:2px solid var(--teal);outline-offset:2px}
+.btn:disabled{opacity:.42;cursor:default}
+.btn.picked,.btn.picked:disabled{opacity:1;border-color:var(--teal);background:#18353a;color:#dffaf6}
+.btn.primary{background:var(--amber);border-color:var(--amber);color:#1a1405;font-weight:600}
+.btn.primary:hover:not(:disabled){background:#ffc963;border-color:#ffc963}
+.btn.ghost{background:transparent}
+.btn.sm{font-size:14px;padding:6px 12px}
+.choices{display:flex;flex-wrap:wrap;gap:10px;margin:6px 0 20px}
+.choices.col{flex-direction:column;align-items:stretch}
+.body>.btn{display:inline-block;margin:4px 0 20px}
+
+.dice{height:230px;margin:6px 0 10px;border-radius:14px;background:radial-gradient(120% 140% at 50% 0%,#232b3a 0%,#161b24 70%);border:1px solid var(--line);overflow:hidden;position:relative}
+.dice canvas{display:block;width:100%;height:100%}
+.dice.flat{display:flex;align-items:center;justify-content:center;font-size:88px;gap:20px}
+
+.strip{display:flex;flex-wrap:wrap;gap:5px;min-height:30px;margin:0 0 12px}
+.chip{display:inline-flex;align-items:center;justify-content:center;min-width:28px;height:28px;padding:0 6px;border-radius:6px;font:600 14px var(--mono);animation:pop .25s ease both}
+@keyframes pop{from{transform:scale(.4);opacity:0}to{transform:none;opacity:1}}
+.chip.lo{background:#1f3b57;color:#a9d4ff}.chip.hi{background:#57401a;color:#ffd990}
+.chip.G{background:var(--green);color:#052414}.chip.R{background:var(--red);color:#2b0705}
+.chip.H{background:#57401a;color:#ffd990}.chip.T{background:#1f3b57;color:#a9d4ff}
+.chip.mark{outline:2px solid var(--amber);outline-offset:1px}
+.chip.fade{opacity:.25}
+.seq{display:inline-flex;gap:4px;vertical-align:middle}
+.seq .chip{animation:none;min-width:24px;height:24px}
+.seqbtn{display:flex;align-items:center;gap:14px}
+.seqbtn .tag{font:600 14px var(--mono);color:var(--dim);width:1.2em}
+
+.bars{margin:8px 0 20px;display:grid;gap:10px}
+.bar-row{display:grid;grid-template-columns:minmax(120px,40%) 1fr 64px;gap:12px;align-items:center;font-size:15px}
+.bar{height:16px;background:var(--panel2);border-radius:8px;overflow:hidden}
+.bar i{display:block;height:100%;width:0;background:var(--teal);border-radius:8px;transition:width 1.4s cubic-bezier(.2,.7,.2,1)}
+.bar i.amber{background:var(--amber)}.bar i.red{background:var(--red)}.bar i.green{background:var(--green)}
+.bar-row .num{font:600 15px var(--mono);text-align:right}
+
+.trackwrap{margin:8px 0 22px;padding-top:52px}
+.track{position:relative;height:14px;background:var(--panel2);border:1px solid #3a4558;border-radius:8px;cursor:pointer;touch-action:none}
+.track .fill{position:absolute;left:0;top:0;bottom:0;background:var(--teal);opacity:.35;border-radius:8px}
+.track .thumb{position:absolute;top:50%;width:22px;height:22px;margin:-11px 0 0 -11px;border-radius:50%;background:var(--teal);box-shadow:0 0 0 4px rgba(86,207,195,.2)}
+.track .thumb::after,.track .mk::after{content:attr(data-v);position:absolute;bottom:26px;left:50%;transform:translateX(-50%);font:600 14px var(--mono);white-space:nowrap;color:var(--teal)}
+.track .mk{position:absolute;top:-6px;bottom:-6px;width:3px;margin-left:-1.5px;border-radius:2px;background:var(--amber);animation:rise .5s ease both}
+.track .mk::after{color:var(--amber)}
+.track .mk.low::after{bottom:auto;top:30px}
+.track .mk.red{background:var(--red)}.track .mk.red::after{color:var(--red);bottom:46px}
+.track.locked{cursor:default}
+.scale{display:flex;justify-content:space-between;font:12px var(--mono);color:var(--dim);margin-top:6px}
+.scale.pad{margin-bottom:26px}
+
+.cv{display:block;width:100%;height:auto;border-radius:12px;background:#0b0e14;border:1px solid var(--line);margin:6px 0 12px}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:6px 0 14px}
+.pair figure{margin:0}
+.pair canvas{cursor:pointer;margin:0;transition:border-color .2s}
+.pair canvas:hover{border-color:#56637b}
+.pair figcaption{font-size:14px;color:var(--dim);margin-top:6px;min-height:1.4em}
+.pair .yes{border-color:var(--amber)!important}
+.touchy{touch-action:pan-y;cursor:crosshair}
+
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px 20px;margin:6px 0 18px}
+.card h4{margin:0 0 6px;font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;color:var(--dim)}
+.card p:last-child{margin-bottom:0}
+.plans{display:grid;gap:10px;margin:0 0 20px}
+
+.log{list-style:none;padding:0;margin:0 0 14px;display:grid;gap:6px;font:15px var(--mono)}
+.log li{display:flex;gap:12px;animation:rise .3s ease both}
+.log .ok{color:var(--green)}.log .no{color:var(--red)}
+.triple{display:flex;gap:8px;align-items:center;margin:0 0 16px;flex-wrap:wrap}
+.triple input{width:84px;font:600 18px var(--mono);color:var(--ink);background:var(--panel2);border:1px solid #3a4558;border-radius:10px;padding:10px;text-align:center}
+.triple input:focus{outline:2px solid var(--teal);outline-offset:1px}
+
+.plane{display:block;width:100%;max-width:440px;margin:0 auto 10px}
+.plane .z{fill:#2b3446;stroke:#55627a;stroke-width:1.5;cursor:pointer;transition:fill .2s,stroke .2s}
+.plane .z:hover{fill:#344058}
+.plane .z.sel{fill:#4a3c1c;stroke:var(--amber);stroke-width:2.5}
+.plane.locked .z{cursor:default}
+.plane circle{pointer-events:none}
+.plane .hole{fill:var(--red)}
+.plane .ghost{fill:none;stroke:#cfd6e4;stroke-width:1.4;stroke-dasharray:2 2;animation:rise .8s ease both}
+
+.conf{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:0 0 18px}
+.conf .side{display:grid;gap:8px}
+.conf .side h5{margin:0;font:600 12px var(--mono);letter-spacing:.16em;text-transform:uppercase;color:var(--dim)}
+.review{list-style:none;padding:0;margin:0 0 18px;display:grid;gap:10px;font-size:15px}
+.review li{padding-left:26px;position:relative}
+.review li::before{position:absolute;left:0;top:0;font-weight:700}
+.review li.ok::before{content:"✓";color:var(--green)}.review li.no::before{content:"✗";color:var(--red)}
+.review span{display:block;color:var(--dim);font-size:14px}
+
+.named{margin:30px 0 22px;padding:26px 24px;border:1px solid #5a4a22;border-radius:16px;background:linear-gradient(180deg,#221c10,#171c25)}
+.named-label{font:12px var(--mono);letter-spacing:.22em;text-transform:uppercase;color:var(--dim)}
+.stamp{font:600 clamp(30px,7vw,48px)/1.1 var(--serif);color:var(--amber);margin:10px 0 14px;letter-spacing:-.01em}
+.stamp .w{display:inline-block;white-space:nowrap}
+.stamp .w span{display:inline-block;opacity:0;animation:letter .5s ease forwards}
+@keyframes letter{from{opacity:0;transform:translateY(.35em) rotate(6deg)}to{opacity:1;transform:none}}
+.named .def,.named .verdict{opacity:0;animation:rise .7s ease forwards}
+.named .def{margin:0 0 10px}
+.named .verdict{margin:0;font-size:14px;color:var(--dim)}
+
+.guide{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:12px;margin:10px 0 26px}
+.guide .g{background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 16px}
+.guide .g b{display:block;font:600 18px var(--serif);color:var(--amber);margin-bottom:4px}
+.guide .g p{margin:0 0 8px;font-size:14px;color:var(--dim);line-height:1.45}
+.guide .g i{font:normal 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.guide .g i.c{color:var(--red)}.guide .g i.d{color:var(--green)}
+
+@media (max-width:560px){
+  body{font-size:16px}
+  .hero{padding-top:56px}
+  .conf{grid-template-columns:1fr}
+  .bar-row{grid-template-columns:1fr 56px}
+  .bar-row .lab{grid-column:1/-1}
+  .triple input{width:72px}
+}
+@media (prefers-reduced-motion:reduce){
+  html{scroll-behavior:auto}
+  .body>*,.chip,.stamp .w span,.named .def,.named .verdict{animation-duration:.01s!important;animation-delay:0s!important}
+  .bar i{transition:none}
+}
+</style>
+</head>
+<body>
+<div class="top"><div class="top-in">
+  <a href="../index.html">← kyjohnso.com</a>
+  <div class="pips" id="pips" aria-label="Traps named so far"></div>
+</div></div>
+
+<main>
+  <header class="hero">
+    <div class="kicker">A playable field guide</div>
+    <h1>Traps</h1>
+    <p>Your brain runs on shortcuts. They are fast, and mostly right.</p>
+    <p>They are also <b>wrong in ways that can be predicted</b>, which means they can be set off on purpose.</p>
+    <p>Twelve small games follow. Each one hides a trap. You get its name afterwards.</p>
+  </header>
+  <div id="chapters"></div>
+</main>
+
+<script src="https://unpkg.com/three@0.143.0/build/three.min.js"></script>
+<script>
+(function(){
+'use strict';
+
+/* ---------- helpers ---------- */
+const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+const wait=ms=>new Promise(r=>setTimeout(r,calm?Math.min(ms,120):ms));
+const rnd=n=>Math.floor(Math.random()*n);
+const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=rnd(i+1);[a[i],a[j]]=[a[j],a[i]];}return a;};
+const fmt=n=>n.toLocaleString('en-US');
+function el(html){const t=document.createElement('template');t.innerHTML=html.trim();return t.content.firstElementChild;}
+function add(host,html){const n=typeof html==='string'?el(html):html;host.appendChild(n);
+  requestAnimationFrame(()=>n.scrollIntoView({block:'nearest',behavior:calm?'auto':'smooth'}));return n;}
+async function say(host,lines,gap=1000){for(const l of [].concat(lines)){add(host,`<p>${l}</p>`);await wait(gap);}}
+function go(host,label='Go on'){return new Promise(r=>{const b=add(host,`<button class="btn ghost">${label} →</button>`);b.onclick=()=>{b.remove();r();};});}
+function pick(host,opts,cls=''){return new Promise(r=>{const g=add(host,`<div class="choices ${cls}"></div>`);
+  opts.forEach(([v,l])=>{const b=el(`<button class="btn">${l}</button>`);
+    b.onclick=()=>{$$('button',g).forEach(x=>x.disabled=true);b.classList.add('picked');r(v);};g.appendChild(b);});});}
+/* a reusable button row: ask() resolves with the next press */
+function pad(host,opts){const g=add(host,'<div class="choices"></div>');let res=null;
+  opts.forEach(([v,l])=>{const b=el(`<button class="btn">${l}</button>`);b.onclick=()=>{if(res){const r=res;res=null;lock(true);r(v);}};g.appendChild(b);});
+  const lock=d=>$$('button',g).forEach(b=>b.disabled=d);lock(true);
+  return{ask(){lock(false);return new Promise(r=>res=r);},remove(){g.remove();}};}
+function bars(host,rows){const w=add(host,'<div class="bars"></div>');
+  rows.forEach(r=>w.appendChild(el(`<div class="bar-row"><span class="lab">${r.label}</span><div class="bar"><i class="${r.cls||''}"></i></div><span class="num">${r.text}</span></div>`)));
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$$('.bar i',w).forEach((b,i)=>b.style.width=Math.max(0,Math.min(100,rows[i].pct))+'%')));return w;}
+/* 0-100 estimate track with no starting value, so the widget itself doesn't suggest an answer */
+function track(host,unit='%'){
+  const w=add(host,`<div class="trackwrap"><div class="track" tabindex="0" role="slider" aria-valuemin="0" aria-valuemax="100" aria-label="Your estimate"><div class="fill"></div><div class="thumb" hidden></div></div><div class="scale"><span>0${unit}</span><span>50${unit}</span><span>100${unit}</span></div></div>`);
+  const t=$('.track',w),th=$('.thumb',w),fill=$('.fill',w);let v=null,locked=false,cb=()=>{};
+  const set=x=>{if(locked)return;v=Math.max(0,Math.min(100,Math.round(x)));th.hidden=false;th.style.left=v+'%';th.dataset.v=v+unit;fill.style.width=v+'%';t.setAttribute('aria-valuenow',v);cb(v);};
+  const fromEv=e=>{const r=t.getBoundingClientRect();set((e.clientX-r.left)/r.width*100);};
+  t.addEventListener('pointerdown',e=>{if(locked)return;t.setPointerCapture(e.pointerId);fromEv(e);});
+  t.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')if(t.hasPointerCapture(e.pointerId))fromEv(e);});
+  t.addEventListener('keydown',e=>{const d={ArrowLeft:-1,ArrowRight:1,ArrowDown:-5,ArrowUp:5}[e.key];if(d){e.preventDefault();set((v==null?50:v)+d);}});
+  return{get value(){return v;},onchange(f){cb=f;},lock(){locked=true;t.classList.add('locked');t.removeAttribute('tabindex');},
+    mark(val,label,cls=''){t.appendChild(el(`<div class="mk ${cls}" style="left:${val}%" data-v="${label}"></div>`));$('.scale',w).classList.add('pad');}};
+}
+/* ask for an estimate, wait for lock-in */
+async function estimate(host,unit='%'){const tr=track(host,unit);const b=add(host,'<button class="btn primary" disabled>Lock it in</button>');
+  tr.onchange(()=>b.disabled=false);await new Promise(r=>b.onclick=r);b.remove();tr.lock();return tr;}
+function canvas(host,w,h,cls=''){const c=el(`<canvas class="cv ${cls}" width="${w*2}" height="${h*2}"></canvas>`);const g=c.getContext('2d');g.scale(2,2);if(host)add(host,c);
+  c.pt=e=>{const r=c.getBoundingClientRect();return[(e.clientX-r.left)/r.width*w,(e.clientY-r.top)/r.height*h];};return[c,g];}
+const seqHTML=(s,from=0)=>`<span class="seq">${[...s].map((ch,i)=>`<span class="chip ${ch}${i<from?' fade':''}">${ch}</span>`).join('')}</span>`;
+
+/* ---------- 3D dice ---------- */
+function rr(g,x,y,w,h,r){g.beginPath();g.moveTo(x+r,y);g.arcTo(x+w,y,x+w,y+h,r);g.arcTo(x+w,y+h,x,y+h,r);g.arcTo(x,y+h,x,y,r);g.arcTo(x,y,x+w,y,r);g.closePath();}
+function pipFace(v){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d');
+  g.fillStyle='#c9c1b0';g.fillRect(0,0,256,256);g.fillStyle='#f7f2e8';rr(g,9,9,238,238,36);g.fill();
+  const a=.27,b=.73,P={1:[[.5,.5]],2:[[a,a],[b,b]],3:[[a,a],[.5,.5],[b,b]],4:[[a,a],[b,a],[a,b],[b,b]],5:[[a,a],[b,a],[a,b],[b,b],[.5,.5]],6:[[a,.25],[a,.5],[a,.75],[b,.25],[b,.5],[b,.75]]};
+  g.fillStyle=v===1?'#d5463a':'#1c2029';for(const[x,y]of P[v]){g.beginPath();g.arc(x*256,y*256,v===1?32:23,0,7);g.fill();}return c;}
+function colourFace(v){const c=document.createElement('canvas');c.width=c.height=256;const g=c.getContext('2d'),green=v<=4;
+  g.fillStyle=green?'#1c6e47':'#9a342d';g.fillRect(0,0,256,256);g.fillStyle=green?'#2fa56c':'#d9534a';rr(g,9,9,238,238,36);g.fill();return c;}
+class DiceBox{
+  constructor(host,{count=1,face=pipFace,glyph=v=>'⚀⚁⚂⚃⚄⚅'[v-1]}={}){
+    this.host=host;this.glyph=glyph;this.count=count;
+    try{
+      if(!window.THREE)throw 0;const T=THREE;
+      const R=this.renderer=new T.WebGLRenderer({antialias:true,alpha:true});
+      R.setPixelRatio(Math.min(devicePixelRatio||1,2));R.shadowMap.enabled=true;R.shadowMap.type=T.PCFSoftShadowMap;host.appendChild(R.domElement);
+      this.scene=new T.Scene();this.cam=new T.PerspectiveCamera(30,2,.1,100);this.cam.position.set(0,7,4.7);this.cam.lookAt(0,.3,0);
+      this.scene.add(new T.HemisphereLight(0xffffff,0x39445c,.72));
+      const sun=new T.DirectionalLight(0xffffff,.55);sun.position.set(3,9,4);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+      Object.assign(sun.shadow.camera,{left:-8,right:8,top:8,bottom:-8});this.scene.add(sun);
+      const floor=new T.Mesh(new T.PlaneGeometry(60,60),new T.ShadowMaterial({opacity:.38}));floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;this.scene.add(floor);
+      const mats=[1,6,2,5,3,4].map(v=>{const tx=new T.CanvasTexture(face(v));tx.anisotropy=4;return new T.MeshStandardMaterial({map:tx,roughness:.38,metalness:.02});});
+      this.dice=[];for(let i=0;i<count;i++){const d=new T.Mesh(new T.BoxGeometry(1.4,1.4,1.4),mats);d.castShadow=true;d.restX=count===1?0:(i-.5)*2.6;d.position.set(d.restX,.7,0);
+        d.rotation.y=.3;this.scene.add(d);this.dice.push(d);}
+      this.N={1:new T.Vector3(1,0,0),6:new T.Vector3(-1,0,0),2:new T.Vector3(0,1,0),5:new T.Vector3(0,-1,0),3:new T.Vector3(0,0,1),4:new T.Vector3(0,0,-1)};
+      this.UP=new T.Vector3(0,1,0);
+      const fit=()=>{const w=host.clientWidth,h=host.clientHeight;if(!w||!h)return;R.setSize(w,h,false);this.cam.aspect=w/h;
+        this.cam.fov=w/h<1.7?40:30;this.cam.updateProjectionMatrix();this.draw();};
+      new ResizeObserver(fit).observe(host);fit();
+    }catch(e){this.flat=true;host.classList.add('flat');host.textContent=Array(count).fill('·').join(' ');}
+  }
+  draw(){this.renderer.render(this.scene,this.cam);}
+  roll(values,dur=1150){
+    if(this.flat){this.host.textContent=values.map(this.glyph).join(' ');return wait(260);}
+    if(calm)dur=200;
+    const T=THREE,t0=performance.now();
+    const plan=this.dice.map((d,i)=>{
+      const qf=new T.Quaternion().setFromUnitVectors(this.N[values[i]],this.UP);
+      qf.premultiply(new T.Quaternion().setFromAxisAngle(this.UP,rnd(4)*Math.PI/2+(Math.random()-.5)*.7));
+      return{qf,axis:new T.Vector3(Math.random()-.5,Math.random()-.5,Math.random()-.5).normalize(),
+        turns:(2+Math.random()*2)*Math.PI*2*(Math.random()<.5?-1:1),x0:d.restX-4.5-Math.random()*1.5,z0:(Math.random()-.5)*2.4};});
+    return new Promise(res=>{const q=new T.Quaternion();
+      const step=now=>{const t=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-t,3);
+        this.dice.forEach((d,i)=>{const p=plan[i];d.position.set(p.x0+(d.restX-p.x0)*e,.7+Math.abs(Math.sin(t*Math.PI*3))*2.4*(1-t)*(1-t)+(1-e)*.4,p.z0*(1-e));
+          q.setFromAxisAngle(p.axis,(1-e)*p.turns);d.quaternion.copy(p.qf).multiply(q);});
+        this.draw();t<1?requestAnimationFrame(step):res();};
+      requestAnimationFrame(step);});
+  }
+}
+
+/* ---------- saved progress ---------- */
+const KEY='cogbias.v1';
+let S={self:null,done:{}};
+try{Object.assign(S,JSON.parse(localStorage.getItem(KEY))||{});}catch(e){}
+const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}};
+
+/* ---------- the chapters ---------- */
+const CH=[
+
+{id:'start',title:'One question first',
+ async build(body,done){
+  await say(body,'Compared with most people who play this, how often do you think the traps will catch you?');
+  S.self=await pick(body,[['less','Less often than most'],['same','About the same'],['more','More often than most']]);
+  await say(body,'Noted. We’ll come back to that.',600);
+  done(false);
+ }},
+
+{id:'streak',title:'A fair die',
+ bias:{name:'Gambler’s Fallacy',def:'Believing that after a streak, chance is “due” to even things out. Independent events don’t remember each other. Its mirror image, expecting a streak to keep going just because it’s a streak, is the <b>hot-hand fallacy</b>.'},
+ async build(body,done){
+  await say(body,'Before each roll, call it: <b>Low</b> (1, 2, 3) or <b>High</b> (4, 5, 6).',300);
+  const dice=new DiceBox(add(body,'<div class="dice"></div>'));
+  const strip=add(body,'<div class="strip" aria-live="polite"></div>'),score=add(body,'<p class="dim small">&nbsp;</p>');
+  const hist=[];let right=0,calls=0;
+  const roll=async call=>{const v=1+rnd(6);await dice.roll([v]);const hi=v>3;hist.push(hi);
+    if(call!=null){calls++;if(call===hi)right++;score.textContent=`Called right: ${right} of ${calls}`;}
+    strip.appendChild(el(`<span class="chip ${hi?'hi':'lo'}">${v}</span>`));return hi;};
+  const run3=()=>{const n=hist.length;return n>=3&&hist[n-1]===hist[n-2]&&hist[n-2]===hist[n-3];};
+  const p=pad(body,[[false,'Low'],[true,'High']]);
+  while(!run3())await roll(await p.ask());
+  p.remove();
+  const k=hist[hist.length-1],same=k?'High':'Low',other=k?'Low':'High';
+  await say(body,[`Stop there. That’s three ${same.toLowerCase()} rolls in a row.`,'Before the next one: what does your gut say?']);
+  const gut=await pick(body,[['due',`${other} is due`],['hot',`${same} is on a run`],['none','Neither. Still 50/50']],'col');
+  const hi=await roll(null);
+  await say(body,[`${hi?'High':'Low'}. ${hi===k?'The streak goes on.':'The streak breaks.'}`,'One roll settles nothing, though. So let’s roll a great many.']);
+  await go(body,'Roll 100,000 dice');
+  let brk=0,cont=0,a=rnd(2),b=rnd(2),c=rnd(2);
+  for(let i=0;i<100000;i++){const d=rnd(2);if(a===b&&b===c)(d===c?cont++:brk++);a=b;b=c;c=d;}
+  const tot=brk+cont;
+  await say(body,`A streak of three turned up <b>${fmt(tot)}</b> times. Here is what the very next roll did:`,500);
+  bars(body,[{label:'Broke the streak',pct:brk/tot*100,text:(brk/tot*100).toFixed(1)+'%',cls:'amber'},{label:'Continued it',pct:cont/tot*100,text:(cont/tot*100).toFixed(1)+'%'}]);
+  await wait(1900);
+  await say(body,['Half and half. Every time.','The die has no memory. It doesn’t know what it rolled last, so it can’t owe you anything.',
+    gut==='none'?'You called it.':gut==='due'?'The feeling that the other side was “due” is very strong, and very common.':'You went the other way from most people, who feel the opposite side is “due”. Same mistake, mirrored.']);
+  done(gut!=='none');
+ }},
+
+{id:'cluster',title:'Which one is random?',
+ bias:{name:'Clustering Illusion',def:'Seeing meaningful patterns in the clumps and streaks that pure chance always produces. Real randomness looks lumpier than we expect, so lumps feel like they must mean something.'},
+ async build(body,done){
+  await say(body,'Two star maps. One was scattered by pure chance. The other was arranged by a rule.',400);
+  await say(body,'<b>Tap the one made by pure chance.</b>',200);
+  const pair=add(body,'<div class="pair"></div>'),evenFirst=rnd(2)===0,W=300,n=13;
+  const draw=(g,even)=>{g.fillStyle='#e9e4d8';for(let i=0;i<n*n;i++){let x,y;
+    if(even){const c=W/n;x=(i%n+.5+(Math.random()-.5)*.62)*c;y=(Math.floor(i/n)+.5+(Math.random()-.5)*.62)*c;}else{x=6+Math.random()*(W-12);y=6+Math.random()*(W-12);}
+    g.beginPath();g.arc(x,y,2.1,0,7);g.fill();}};
+  const figs=[evenFirst,!evenFirst].map((even,i)=>{const f=el('<figure><figcaption>&nbsp;</figcaption></figure>');const[c,g]=canvas(null,W,W);draw(g,even);
+    c.tabIndex=0;c.setAttribute('role','button');c.setAttribute('aria-label','Star map '+(i+1));f.prepend(c);pair.appendChild(f);return{c,even,cap:$('figcaption',f)};});
+  const pickedEven=await new Promise(r=>figs.forEach(f=>{f.c.onclick=()=>r(f.even);f.c.onkeydown=e=>{if(e.key==='Enter'||e.key===' ')r(f.even);};}));
+  figs.forEach(f=>{f.c.onclick=f.c.onkeydown=null;f.c.style.cursor='default';f.c.removeAttribute('tabindex');f.cap.textContent=f.even?'Arranged: a grid, slightly nudged':'Pure chance';if(!f.even)f.c.classList.add('yes');});
+  await wait(900);
+  await say(body,[pickedEven?'The tidy one is the fake.':'Right. The messy one.','Real chance is clumpy. It leaves knots of stars and big empty voids. Spreading things out evenly takes a rule.','Now see if you can fake it yourself.']);
+  await say(body,'<b>Invent 20 coin flips.</b> Tap heads or tails, as randomly as you can.',200);
+  const mine=add(body,'<div class="strip"></div>'),p=pad(body,[['H','Heads'],['T','Tails']]),you=[];
+  while(you.length<20){const v=await p.ask();you.push(v);mine.appendChild(el(`<span class="chip ${v}">${v}</span>`));}
+  p.remove();
+  const longest=a=>{let m=1,c=1;for(let i=1;i<a.length;i++){c=a[i]===a[i-1]?c+1:1;if(c>m)m=c;}return m;};
+  const switches=a=>a.reduce((s,x,i)=>s+(i&&x!==a[i-1]?1:0),0);
+  const flip=()=>Array.from({length:20},()=>'HT'[rnd(2)]);
+  let ge4=0;for(let i=0;i<20000;i++)if(longest(flip())>=4)ge4++;
+  const real=flip();
+  await say(body,'And here are 20 flips from an actual coin:',300);
+  add(body,`<div class="strip">${real.map(v=>`<span class="chip ${v}">${v}</span>`).join('')}</div>`);
+  await wait(900);
+  const L=longest(you),sw=switches(you);
+  add(body,`<div class="card"><h4>Yours against the coin</h4><p>Longest streak: yours <b>${L}</b>, the coin’s <b>${longest(real)}</b>.<br>Times it switched sides: yours <b>${sw}</b> of 19, the coin’s <b>${switches(real)}</b>.</p>
+    <p class="dim small">I just flipped 20,000 more sets of twenty. ${Math.round(ge4/200)}% of them contained a streak of four or longer, and a real coin switches sides about 9.5 times on average.</p></div>`);
+  await wait(1200);
+  await say(body,[L<4||sw>11?'People faking randomness switch too often and steer away from streaks. A streak feels like it can’t be chance.':'That’s a convincing fake. Most people switch far too often and avoid streaks, because a streak feels like it can’t be chance.',
+    'Which is exactly why streaks, clumps and coincidences in real life feel like they must mean something.']);
+  done(pickedEven);
+ }},
+
+{id:'conj',title:'Green and red',
+ bias:{name:'Conjunction Fallacy',def:'Judging a specific, detailed outcome as more likely than a broader one that contains it. Extra detail makes a story more convincing and, always, less probable.'},
+ async build(body,done){
+  await say(body,'This die has <b>four green faces and two red ones</b>. It’s about to be rolled 20 times.',300);
+  const dice=new DiceBox(add(body,'<div class="dice"></div>'),{face:colourFace,glyph:v=>v<=4?'🟩':'🟥'});
+  await dice.roll([1+rnd(6)]);
+  await say(body,'Pick a pattern. You win if it appears anywhere in the 20 rolls, in that order.',200);
+  const SEQ={A:'RGRRR',B:'GRGRRR',C:'GRRRRR'};
+  const choice=await pick(body,Object.entries(SEQ).map(([k,s])=>[k,`<span class="seqbtn"><span class="tag">${k}</span>${seqHTML(s)}</span>`]),'col');
+  const strip=add(body,'<div class="strip" aria-live="off"></div>');let out='';
+  for(let i=0;i<20;i++){const v=1+rnd(6),c=v<=4?'G':'R';out+=c;await dice.roll([v],430);strip.appendChild(el(`<span class="chip ${c}">${c}</span>`));}
+  const at=out.indexOf(SEQ[choice]);
+  if(at>=0)$$('.chip',strip).slice(at,at+SEQ[choice].length).forEach(c=>c.classList.add('mark'));
+  await say(body,[at>=0?'There it is. You win this round.':'Not this time. All three are long shots.','But one of them was a strictly better bet than another. Look at B again, and cover its first square:']);
+  add(body,`<div class="card"><p><span class="seqbtn"><span class="tag">B</span>${seqHTML(SEQ.B,1)}</span></p><p><span class="seqbtn"><span class="tag">A</span><span class="seq"><span class="chip" style="visibility:hidden">G</span></span>${seqHTML(SEQ.A)}</span></p></div>`);
+  await wait(1400);
+  await say(body,['B is just A with an extra green stuck on the front.','Whenever B turns up, A has turned up inside it. A can win without B. B can never win without A.']);
+  await go(body,'Play 10,000 rounds');
+  const hit={A:0,B:0,C:0};
+  for(let r=0;r<10000;r++){let s='';for(let i=0;i<20;i++)s+=rnd(6)<4?'G':'R';for(const k in SEQ)if(s.includes(SEQ[k]))hit[k]++;}
+  bars(body,Object.keys(SEQ).map(k=>({label:`<span class="seqbtn"><span class="tag">${k}</span>${seqHTML(SEQ[k])}</span>`,pct:hit[k]/10000*100*5,text:(hit[k]/100).toFixed(1)+'%',cls:k==='A'?'amber':''})));
+  await wait(1900);
+  await say(body,['So why does B feel right to about two-thirds of the people who try this?','The die is mostly green, and B has more green in it. B <i>looks more like the die</i>.','But “looks typical” and “is likely” are different things. Each detail you add to a prediction gives it one more way to fail.']);
+  done(choice!=='A');
+ }},
+
+{id:'anchor',title:'Two dice and a question',
+ bias:{name:'Anchoring',def:'The first number you meet drags your estimate toward it, even when you know that number is meaningless. Prices “reduced from” a higher figure work the same way.'},
+ async build(body,done){
+  await say(body,'Roll two dice to make a two-digit number: the left die is the tens, the right die is the ones.',300);
+  const dice=new DiceBox(add(body,'<div class="dice"></div>'),{count:2});
+  await go(body,'Roll');
+  const high=rnd(2)===1,vals=high?[6,5]:[1,1],num=high?65:11;
+  await dice.roll(vals,1400);
+  await say(body,[`<span class="big">Your number is <em>${num}</em>.</span>`,'Now a question that has nothing to do with dice.',`Of all the countries in the world, is the percentage that are in Africa <b>higher or lower than ${num}%</b>?`]);
+  await pick(body,[['h','Higher'],['l','Lower']]);
+  await say(body,'And your best estimate of the real percentage? Tap the bar.',200);
+  const tr=await estimate(body),guess=tr.value;
+  await wait(500);
+  tr.mark(28,'actual 28%','low');
+  await say(body,['<b>About 28%.</b> Africa has 54 of the United Nations’ 193 member countries.','Now, a confession.']);
+  await go(body,'Go on');
+  tr.mark(num,'dice '+num,'red');
+  await say(body,['Those dice were loaded.','Everyone who plays this rolls either 11 or 65. Nothing else is possible.',
+    'This copies a 1974 experiment that used a rigged wheel of fortune, landing on 10 or 65. People who saw 10 guessed 25% on average. People who saw 65 guessed 45%.',
+    'Same question. A number they had watched come out of a spinning wheel. It moved their answers by twenty points.']);
+  const pulled=high?guess>33:guess<23;
+  await say(body,pulled?`Your guess of ${guess}% sits on the dice’s side of the truth.`:`Your guess of ${guess}% didn’t lean toward the dice. One person can’t show the effect either way, though: it lives in the averages.`);
+  done(pulled,pulled?'It may well have got you. No single guess can prove it.':'It doesn’t seem to have moved you this time.');
+ }},
+
+{id:'loss',title:'The bet',
+ bias:{name:'Loss Aversion',def:'Losses hurt roughly twice as much as equal gains feel good. So we turn down good bets, hold on to bad ones, and fight harder to avoid losing a thing than we would to get it.'},
+ async build(body,done){
+  add(body,'<div class="card"><h4>One coin flip</h4><p>Heads: you <b>win 150</b> points.<br>Tails: you <b>lose 100</b> points.</p></div>');
+  await wait(600);
+  const one=await pick(body,[['y','Take the bet'],['n','No thanks']]);
+  if(one==='y'){const h=rnd(2);await say(body,h?'Heads. Up 150.':'Tails. Down 100. It happens.');}
+  await say(body,'Now the same bet, but 100 flips in a row. All hundred, or none.',300);
+  const many=await pick(body,[['y','Play all 100'],['n','Still no']]);
+  await say(body,many==='y'?'Here goes.':'Let’s see what you’d have got anyway.',500);
+  const W=680,H=230,[cv,g]=canvas(body,W,H);const tot=[0];for(let i=0;i<100;i++)tot.push(tot[i]+(rnd(2)?150:-100));
+  const lo=Math.min(-600,...tot),hi=Math.max(1500,...tot),X=i=>20+i/100*(W-40),Y=v=>H-18-(v-lo)/(hi-lo)*(H-36);
+  for(let n=1;n<=100;n++){g.clearRect(0,0,W,H);g.strokeStyle='#3a4558';g.lineWidth=1;g.setLineDash([4,4]);g.beginPath();g.moveTo(20,Y(0));g.lineTo(W-20,Y(0));g.stroke();g.setLineDash([]);
+    g.strokeStyle=tot[n]>=0?'#45c486':'#ef6a5e';g.lineWidth=2.5;g.lineJoin='round';g.beginPath();g.moveTo(X(0),Y(0));for(let i=1;i<=n;i++)g.lineTo(X(i),Y(tot[i]));g.stroke();
+    g.fillStyle='#ece7db';g.font='600 15px ui-monospace,Menlo,monospace';g.fillText(`flip ${n}   total ${tot[n]>0?'+':''}${fmt(tot[n])}`,22,22);
+    if(!calm)await new Promise(r=>setTimeout(r,22));}
+  await wait(700);
+  await go(body,'Send 1,000 people through the same 100 flips');
+  let ahead=0,sum=0;for(let p=0;p<1000;p++){let t=0;for(let i=0;i<100;i++)t+=rnd(2)?150:-100;sum+=t;if(t>0)ahead++;}
+  bars(body,[{label:'Finished ahead',pct:ahead/10,text:(ahead/10).toFixed(1)+'%',cls:'green'},{label:'Finished behind',pct:100-ahead/10,text:(100-ahead/10).toFixed(1)+'%',cls:'red'}]);
+  await wait(1700);
+  await say(body,[`Average result: <b>+${fmt(Math.round(sum/1000))}</b> points each.`,'Each flip is worth +25 on average. It’s a good bet. Yet offered a single flip, most people refuse it.',
+    'In experiments, people typically need the win to be about <b>twice</b> the loss before they’ll say yes. Losing 100 simply feels bigger than winning 150.',
+    'That isn’t always foolish. If one loss would wipe you out, caution is right. But across a lifetime of small good bets, refusing them all is expensive.']);
+  done(one==='n',one==='n'?'You turned down the single flip.':'You took the single flip.');
+ }},
+
+{id:'base',title:'The clinic',
+ bias:{name:'Base Rate Neglect',def:'Ignoring how common something is to begin with, and judging only by the evidence in front of you. A good test for a rare thing still produces mostly false alarms.'},
+ async build(body,done){
+  await say(body,['1,000 people walk into a clinic. An illness is going around, and <b>1 in 100</b> of them has it. You can’t tell who.',
+    'There is a test. If you’re sick, it says so <b>90%</b> of the time. If you’re healthy, it wrongly says “sick” <b>9%</b> of the time.',
+    '<b>Tap or drag across people to test them.</b>'],900);
+  const C=40,cell=17,W=C*cell,H=27*cell,[cv,g]=canvas(body,W,H,'touchy');
+  const ord=shuffle([...Array(1000).keys()]),P=[...Array(1000)].map((_,i)=>({x:(i%C+.5)*cell,y:(Math.floor(i/C)+.5)*cell,sick:false,pos:false,tested:false}));
+  ord.slice(0,10).forEach((i,k)=>{P[i].sick=true;P[i].pos=k<9;});ord.slice(10,99).forEach(i=>P[i].pos=true);
+  let showSick=false;
+  const draw=()=>{g.clearRect(0,0,W,H);for(const p of P){g.beginPath();g.arc(p.x,p.y,5.6,0,7);
+      g.fillStyle=!p.tested?'#46506480':p.pos?'#f2b84b':'#232a37';if(!p.tested)g.fillStyle='#465064';g.fill();
+      if(showSick&&p.sick){g.beginPath();g.arc(p.x,p.y,7.4,0,7);g.strokeStyle='#ef6a5e';g.lineWidth=2.6;g.stroke();g.beginPath();g.arc(p.x,p.y,2.6,0,7);g.fillStyle='#ef6a5e';g.fill();}}};
+  draw();
+  const stat=add(body,'<p class="dim small" aria-live="polite">Tested 0 · positive 0</p>');let nT=0,nP=0,all=null;
+  const upd=()=>stat.textContent=`Tested ${fmt(nT)} · positive ${nP}`;
+  const test=p=>{if(p.tested)return;p.tested=true;nT++;if(p.pos)nP++;};
+  const btn=add(body,'<button class="btn" hidden>Test everyone else</button>');
+  const hit=e=>{if(all===true)return;const[x,y]=cv.pt(e),i=Math.floor(y/cell)*C+Math.floor(x/cell);if(P[i]){test(P[i]);draw();upd();if(nT>=12)btn.hidden=false;}};
+  cv.addEventListener('pointerdown',hit);cv.addEventListener('pointermove',e=>{if(e.buttons||e.pointerType==='touch')hit(e);});
+  setTimeout(()=>btn.hidden=false,calm?0:9000);
+  await new Promise(r=>btn.onclick=r);btn.remove();all=true;cv.style.cursor='default';
+  const rest=shuffle(P.filter(p=>!p.tested));
+  for(let i=0;i<rest.length;i+=25){rest.slice(i,i+25).forEach(test);draw();upd();if(!calm)await new Promise(r=>setTimeout(r,16));}
+  await say(body,['<b>98 people have tested positive.</b> They’re the amber ones.','Pick any one of them. What are the chances that person is actually sick?']);
+  const tr=await estimate(body),guess=tr.value;
+  await go(body,'Show who is really sick');
+  showSick=true;draw();
+  await say(body,'Ten people, ringed in red. Hard to even find them in that crowd.');
+  await go(body,'Gather the positives together');
+  const key=p=>p.pos?(p.sick?0:1):(p.sick?2:3),sorted=P.slice().sort((a,b)=>key(a)-key(b));
+  sorted.forEach((p,k)=>{const j=k<98?k:k+62;p.sx=p.x;p.sy=p.y;p.tx=(j%C+.5)*cell;p.ty=(Math.floor(j/C)+.5)*cell;});
+  await new Promise(res=>{const t0=performance.now(),D=calm?1:1500;const step=now=>{const t=Math.min(1,(now-t0)/D),e=t<.5?2*t*t:1-Math.pow(-2*t+2,2)/2;
+    for(const p of P){p.x=p.sx+(p.tx-p.sx)*e;p.y=p.sy+(p.ty-p.sy)*e;}draw();t<1?requestAnimationFrame(step):res();};requestAnimationFrame(step);});
+  cv.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
+  await wait(900);
+  tr.mark(9,'actual 9%','low');
+  await say(body,['<span class="big">9 of the 98 are sick. That’s about <em>9%</em>.</span>',`You said ${guess}%.`,
+    'The test isn’t bad. The illness is rare. So the healthy crowd is enormous, and a small slice of an enormous crowd (89 false alarms) swamps most of a tiny one (9 real cases).',
+    'When doctors were given a problem like this in a well-known study, most answered around 75%. The right answer was under 10%.']);
+  done(guess>30);
+ }},
+
+{id:'frame',title:'Two outbreaks',
+ bias:{name:'Framing Effect',def:'Choosing differently depending on how identical facts are worded. Described as gains, we play safe. Described as losses, we gamble.'},
+ async build(body,done){
+  const ask=async(title,intro,a,b)=>{add(body,`<div class="card"><h4>${title}</h4><p>${intro}</p></div>`);await wait(500);return pick(body,[a,b],'col');};
+  const c1=await ask('Outbreak one','A disease threatens a town of <b>600 people</b>. You must choose between two plans.',
+    ['sure','<b>Plan A.</b> 200 people will be saved.'],['risk','<b>Plan B.</b> A 1-in-3 chance all 600 are saved. A 2-in-3 chance nobody is.']);
+  await wait(500);
+  const c2=await ask('Outbreak two','A different town, another <b>600 people</b>, another choice.',
+    ['sure','<b>Plan C.</b> 400 people will die.'],['risk','<b>Plan D.</b> A 1-in-3 chance nobody dies. A 2-in-3 chance all 600 die.']);
+  await wait(600);
+  await say(body,'Here is each town after the certain plan. Green means alive.',500);
+  const pair=add(body,'<div class="pair"></div>');
+  for(const lab of['Plan A: “200 will be saved”','Plan C: “400 will die”']){const f=el(`<figure><figcaption>${lab}</figcaption></figure>`);const[c,g]=canvas(null,300,200);c.style.cursor='default';
+    for(let i=0;i<600;i++){g.fillStyle=i<200?'#45c486':'#2b3344';g.beginPath();g.arc((i%30+.5)*10,(Math.floor(i/30)+.5)*10,3.4,0,7);g.fill();}f.prepend(c);pair.appendChild(f);}
+  await wait(1600);
+  await say(body,['Same picture. <b>A and C are the same plan.</b> So are B and D.',
+    c1===c2?`You chose the ${c1==='sure'?'certain plan':'gamble'} both times. Consistent.`:`You chose ${c1==='sure'?'A, then D':'B, then C'}. Same facts, opposite decisions.`,
+    'In the original 1981 study, 72% picked the certain plan when it was worded as lives saved. When it was worded as deaths, 78% picked the gamble.',
+    '“Saved” makes the sure thing feel like a win to protect. “Die” makes it feel like a loss to escape, and you’ve already met what losses do to people.']);
+  done(c1!==c2);
+ }},
+
+{id:'avail',title:'Which is more?',
+ bias:{name:'Availability Heuristic',def:'Judging how common something is by how easily examples come to mind. Vivid, recent and scary things are easy to recall, so they feel frequent.'},
+ async build(body,done){
+  await say(body,'Three quick ones. Go with your first feeling.',300);
+  const Q=[['Worldwide, in a typical year, which kills more people?',['Shark attacks','Lightning'],1,'<b>Lightning</b>, by a huge margin: thousands of deaths a year, against fewer than ten from sharks.'],
+    ['In the United States, in a typical year, which kills more people?',['Tornadoes','Asthma'],1,'<b>Asthma</b>: roughly 3,500 deaths a year. Tornadoes: usually well under 100.'],
+    ['In ordinary English text, which turns up more often?',['Words that start with K','Words with K as the third letter'],1,'<b>K in third place</b>, about twice as often. Make, like, take, ask, joke, bike…']];
+  const ans=[];
+  for(const[q,opts]of Q){await say(body,q,200);ans.push(await pick(body,opts.map((o,i)=>[i,o])));await wait(300);}
+  let wrong=0;const ul=add(body,'<ul class="review"></ul>');
+  for(let i=0;i<Q.length;i++){await wait(900);const ok=ans[i]===Q[i][2];if(!ok)wrong++;add(ul,`<li class="${ok?'ok':'no'}">${Q[i][3]}</li>`);}
+  await wait(1000);
+  await say(body,['Sharks get films. Tornadoes get dramatic footage. And your mental dictionary is filed by first letter, so “kite” and “king” arrive instantly while “bake” has to be dug for.',
+    'Your brain answers “how common is it?” by asking “how easily can I think of one?” Those are different questions.',
+    wrong?`${wrong} of the three went the easy-to-picture way.`:'Three out of three. Either you knew the numbers or you were suspicious by now, and both are fair.']);
+  done(wrong>0);
+ }},
+
+{id:'surv',title:'The bombers',
+ bias:{name:'Survivorship Bias',def:'Drawing conclusions only from the cases that made it through some filter, and forgetting the ones that didn’t, because they aren’t around to be counted.'},
+ async build(body,done){
+  await say(body,['1943. Bombers return from missions full of bullet holes. Engineers mark every hole, from every returning plane, on one diagram.','Armour is heavy, so you can only reinforce <b>two</b> areas.'],900);
+  const R=(x,y,w,h)=>[x+Math.random()*w,y+Math.random()*h];
+  const wing=s=>{for(;;){const u=.06+Math.random()*.9,x=200+s*(15+u*165),y=130+u*45+Math.random()*(60-u*30),ax=Math.abs(x-200);if(!((ax>90&&ax<124)||(ax>42&&ax<76)))return[x,y];}};
+  const tail=s=>{const u=.1+Math.random()*.85;return[200+s*(15+u*65),287+u*30+Math.random()*(33-u*15)];};
+  let holes='';for(let i=0;i<46;i++){const[x,y]=wing(i%2?1:-1);holes+=`<circle class="hole" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"/>`;}
+  for(let i=0;i<24;i++){const[x,y]=R(189,96,22,180);holes+=`<circle class="hole" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"/>`;}
+  for(let i=0;i<18;i++){const[x,y]=tail(i%2?1:-1);holes+=`<circle class="hole" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3"/>`;}
+  const svg=add(body,`<svg class="plane" viewBox="0 0 400 360" role="img" aria-label="Top view of a bomber with bullet holes on the wings, body and tail, and none on the engines or cockpit">
+    <g data-z="wings"><polygon class="z" points="188,128 20,175 20,205 188,192"/><polygon class="z" points="212,128 380,175 380,205 212,192"/></g>
+    <g data-z="tail"><polygon class="z" points="188,284 120,315 120,335 188,322"/><polygon class="z" points="212,284 280,315 280,335 212,322"/></g>
+    <g data-z="body"><rect class="z" x="185" y="78" width="30" height="252" rx="13"/></g>
+    <g data-z="cockpit"><path class="z" d="M185,90 V48 a15,22 0 0 1 30,0 V90 Z"/></g>
+    <g data-z="engines"><rect class="z" x="80" y="140" width="24" height="52" rx="8"/><rect class="z" x="128" y="126" width="24" height="52" rx="8"/><rect class="z" x="248" y="126" width="24" height="52" rx="8"/><rect class="z" x="296" y="140" width="24" height="52" rx="8"/></g>
+    <g id="holes">${holes}</g></svg>`);
+  await say(body,'<b>Tap two areas to armour.</b>',200);
+  const names={wings:'Wings',body:'Fuselage',tail:'Tail',engines:'Engines',cockpit:'Cockpit'},sel=new Set();
+  const row=add(body,'<div class="choices"></div>');Object.entries(names).forEach(([k,n])=>row.appendChild(el(`<button class="btn sm" data-z="${k}" aria-pressed="false">${n}</button>`)));
+  const lock=add(body,'<button class="btn primary" disabled>Lock it in</button>');let locked=false;
+  const toggle=k=>{if(locked)return;if(sel.has(k))sel.delete(k);else{if(sel.size>=2)return;sel.add(k);}
+    $$('g[data-z]',svg).forEach(gp=>$$('.z',gp).forEach(z=>z.classList.toggle('sel',sel.has(gp.dataset.z))));
+    $$('button',row).forEach(b=>{const on=sel.has(b.dataset.z);b.classList.toggle('picked',on);b.setAttribute('aria-pressed',on);});lock.disabled=sel.size!==2;};
+  $$('g[data-z]',svg).forEach(gp=>gp.addEventListener('click',()=>toggle(gp.dataset.z)));$$('button',row).forEach(b=>b.onclick=()=>toggle(b.dataset.z));
+  await new Promise(r=>lock.onclick=r);lock.remove();locked=true;svg.classList.add('locked');$$('button',row).forEach(b=>b.disabled=true);
+  await say(body,['Before the answer: every plane on that diagram has one thing in common.','What is it?']);
+  await go(body,'They all…');
+  await say(body,['<span class="big">…<em>came back.</em></span>','So where are the holes on the planes that didn’t?']);
+  await go(body,'Show the missing planes');
+  let gh='';for(let i=0;i<28;i++){const e=[[80,140],[128,126],[248,126],[296,140]][i%4],[x,y]=R(e[0]+4,e[1]+5,16,42);gh+=`<circle class="ghost" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" style="animation-delay:${i*45}ms"/>`;}
+  for(let i=0;i<9;i++){const[x,y]=R(191,44,18,40);gh+=`<circle class="ghost" cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="3.4" style="animation-delay:${(28+i)*45}ms"/>`;}
+  $('#holes',svg).insertAdjacentHTML('beforeend',gh);svg.scrollIntoView({block:'center',behavior:calm?'auto':'smooth'});
+  await wait(2200);
+  const good=sel.has('engines')&&sel.has('cockpit');
+  await say(body,['A plane hit in the engines or the cockpit didn’t fly home to be measured.','The red holes show where a bomber can be hit and <i>survive</i>. The armour goes where the holes aren’t.',
+    'The statistician Abraham Wald made this argument for the US military during the war.',
+    good?'Engines and cockpit: exactly his answer.':'Armouring the places with the most holes is the natural answer, and the wrong one.',
+    'The same filter is everywhere. “Old buildings were built to last” (the flimsy ones fell down). “She dropped out and became a billionaire” (you never hear from the dropouts who didn’t).']);
+  done(!good);
+ }},
+
+{id:'confirm',title:'The secret rule',
+ bias:{name:'Confirmation Bias',def:'Looking for, noticing and trusting evidence that agrees with what you already think, and not looking for the evidence that could prove you wrong.'},
+ async build(body,done){
+  await say(body,['I’m thinking of a rule about three numbers in a row.','<b>2 – 4 – 6</b> fits my rule.','Test any triples you like and I’ll tell you whether each one fits. When you’re sure you know the rule, say so.'],900);
+  const log=add(body,'<ul class="log"><li><span class="ok">✓ fits</span><span>2 – 4 – 6</span></li></ul>');
+  const form=add(body,'<form class="triple"><input inputmode="decimal" aria-label="First number"><input inputmode="decimal" aria-label="Second number"><input inputmode="decimal" aria-label="Third number"><button class="btn">Test</button></form>');
+  const know=add(body,'<button class="btn primary" hidden>I know the rule</button>');let yes=0,no=0;
+  form.onsubmit=e=>{e.preventDefault();const ins=$$('input',form),v=ins.map(i=>parseFloat(i.value));if(v.some(x=>!isFinite(x))){ins.find(i=>!isFinite(parseFloat(i.value))).focus();return;}
+    const ok=v[0]<v[1]&&v[1]<v[2];ok?yes++:no++;const li=el(`<li><span class="${ok?'ok':'no'}">${ok?'✓ fits':'✗ no'}</span><span></span></li>`);li.lastChild.textContent=v.join(' – ');add(log,li);
+    ins.forEach(i=>i.value='');ins[0].focus();if(yes+no>=2)know.hidden=false;};
+  await new Promise(r=>know.onclick=r);know.remove();form.remove();
+  await say(body,'Which is it?',200);
+  const a=await pick(body,[['e2','Even numbers going up by 2'],['a2','Any numbers going up by 2'],['st','Any numbers going up by the same amount each time'],['up','Any numbers going up'],['x','Something else']],'col');
+  await wait(600);
+  await say(body,['<span class="big">The rule: <em>each number is bigger than the last.</em></span>','That’s all. 1 – 2 – 3 fits. So does 5 – 100 – 7,000. 6 – 4 – 2 doesn’t.',
+    `You ran ${yes+no} test${yes+no===1?'':'s'}. ${no===0?'<b>Not one got a “no”.</b>':`${no} got a “no”.`}`,
+    no===0?'Every triple you tried was one your theory said would fit. So every answer agreed with you, and none of them could have told you that you were wrong.'
+          :'Those are the valuable ones. A test you expect to pass can only agree with you. A test you expect to <i>fail</i> is the only kind that can teach you something.',
+    'Most people test 8 – 10 – 12, then 20 – 22 – 24, hear “fits” each time, and announce a rule that is far too narrow. They pile up agreement and never go looking for a “no”.']);
+  done(a!=='up');
+ }},
+
+{id:'over',title:'How sure are you?',
+ bias:{name:'Overconfidence',def:'Being more certain than your track record justifies. How sure you feel is a feeling. How often you’re right is a number. They are not the same thing.'},
+ async build(body,done){
+  await say(body,'Ten statements. For each, say whether it’s true or false <b>and how sure you are</b>.',400);
+  const Q=shuffle([
+    ['A day on Venus lasts longer than a year on Venus.',true,'One spin takes about 243 Earth days; one orbit about 225.'],
+    ['The Great Wall of China can be seen with the naked eye from the Moon.',false,'From the Moon, nothing human-made is visible. The wall is long but narrow.'],
+    ['Sharks have existed for longer than trees.',true,'Sharks: roughly 450 million years. Trees: under 400 million.'],
+    ['The summit of Mount Everest is the point on Earth’s surface farthest from the planet’s centre.',false,'Earth bulges at the equator, so Chimborazo in Ecuador wins.'],
+    ['Cleopatra lived closer in time to the first Moon landing than to the building of the Great Pyramid.',true,'Pyramid: about 2560 BC. Cleopatra: died 30 BC. Moon landing: 1969.'],
+    ['The Sahara is the largest desert on Earth.',false,'Antarctica is. A desert is defined by how little rain or snow falls, not by heat.'],
+    ['Australia is wider than the Moon.',true,'Australia is about 4,000 km across. The Moon’s diameter is about 3,475 km.'],
+    ['A bolt of lightning is cooler than the surface of the Sun.',false,'Lightning heats the air to around 30,000 °C, roughly five times hotter.'],
+    ['There are more possible games of chess than atoms in the observable universe.',true,'Very roughly 10¹²⁰ games, against 10⁸⁰ atoms.'],
+    ['Earth’s days are slowly getting shorter.',false,'Tides raised by the Moon are slowing Earth’s spin. Days are getting longer, by about 2 milliseconds a century.']]);
+  const slot=add(body,'<div></div>'),res=[];
+  for(let i=0;i<Q.length;i++){
+    slot.innerHTML='';add(slot,`<div class="card"><h4>${i+1} of 10</h4><p>${Q[i][0]}</p></div>`);
+    const c=add(slot,'<div class="conf"><div class="side"><h5>False</h5></div><div class="side"><h5>True</h5></div></div>');
+    res.push(await new Promise(r=>{[false,true].forEach((val,s)=>[[95,'Sure'],[75,'Probably'],[55,'Just a guess']].forEach(([cf,l])=>{const b=el(`<button class="btn">${l} ${val?'true':'false'}</button>`);b.onclick=()=>r({val,cf});c.children[s].appendChild(b);}));}));
+  }
+  slot.remove();
+  const hits=res.filter((r,i)=>r.val===Q[i][1]).length,conf=Math.round(res.reduce((s,r)=>s+r.cf,0)/10);
+  const sure=res.map((r,i)=>({r,ok:r.val===Q[i][1]})).filter(x=>x.r.cf===95);
+  await say(body,'Two numbers.',700);
+  bars(body,[{label:'How sure you said you were',pct:conf,text:conf+'%',cls:'amber'},{label:'How often you were right',pct:hits*10,text:hits*10+'%'}]);
+  await wait(1900);
+  const gap=conf-hits*10;
+  await say(body,[gap>10?`A gap of ${gap} points. You were more sure than you were right.`:gap<-10?'You were right more often than you expected. That’s the rarer direction.':'Close. Your confidence roughly matched your results, which is called being well calibrated, and it’s unusual.',
+    sure.length?`You said “sure” ${sure.length} time${sure.length===1?'':'s'} and ${sure.filter(x=>x.ok).length} of those ${sure.length===1?'was':'were'} right.`:'You never once said “sure”. Cautious.',
+    'Ten questions is a small sample, and you’ve seen what chance does to small samples. But across thousands of people the pattern holds: when people say they’re nearly certain, they’re wrong far more often than “nearly certain” allows.']);
+  await go(body,'See the answers');
+  add(body,`<ul class="review">${Q.map((q,i)=>`<li class="${res[i].val===q[1]?'ok':'no'}">${q[0]} <b>${q[1]?'True':'False'}.</b><span>${q[2]}</span></li>`).join('')}</ul>`);
+  done(gap>10);
+ }},
+
+{id:'blind',title:'The first question',
+ bias:{name:'Bias Blind Spot',def:'Spotting biases in other people easily while believing you are less affected yourself. Everyone thinks this. Everyone can’t be right.'},
+ async build(body,done){
+  const games=CH.slice(1,-1),n=games.filter(c=>S.done[c.id]&&S.done[c.id].caught).length;
+  const said={less:'less often than most people',same:'about as often as most people',more:'more often than most people'}[S.self]||'…actually, you skipped that one';
+  await say(body,['At the very start, you were asked how often the traps would catch you.',`You said: <b>${said}</b>.`,`<span class="big">They caught you <em>${n}</em> time${n===1?'':'s'} out of ${games.length}.</span>`],1200);
+  await say(body,[S.self==='less'?'“Less often than most” is the most popular answer to that question. It can’t be true for most of the people who give it.':'Most people answer “less often than most”. You didn’t, which is the less common and more accurate instinct.',
+    'There’s no scoreboard of other players here, so nobody can tell you how you compare. That’s rather the point: you didn’t know either, and you had an answer anyway.']);
+  await done(S.self==='less',S.self==='less'?'This was the first trap, and you were in it before the dice came out.':'You didn’t claim to be immune.');
+  await say(body,['One last thing. Knowing the names does not make you immune. The scientists who discovered these still fall for them.',
+    'What helps is small and unglamorous: slow down when it matters. Count instead of feeling. Ask what you’re <i>not</i> seeing. Ask what would prove you wrong, then go and look for it.']);
+  add(body,'<h4 class="dim" style="font:600 13px var(--mono);letter-spacing:.14em;text-transform:uppercase;margin:28px 0 4px">Your field guide</h4>');
+  add(body,`<div class="guide">${CH.filter(c=>c.bias).map(c=>{const d=S.done[c.id];return`<div class="g"><b>${c.bias.name}</b><p>${c.bias.def.replace(/<[^>]+>/g,'').split('. ')[0].replace(/\.$/,'')}.</p><i class="${d&&d.caught?'c':'d'}">${d&&d.caught?'caught you':'slipped past'}</i></div>`;}).join('')}</div>`);
+  add(body,'<p class="dim small">Most of these were first pinned down by Amos Tversky and Daniel Kahneman. Kahneman’s <i>Thinking, Fast and Slow</i> is the long version.</p>');
+  const again=add(body,'<button class="btn ghost">Start over</button>');
+  again.onclick=()=>{try{localStorage.removeItem(KEY);}catch(e){}scrollTo(0,0);location.reload();};
+ }}
+];
+
+/* ---------- shell ---------- */
+const main=$('#chapters'),named=CH.filter(c=>c.bias);
+function pips(){$('#pips').innerHTML=named.map(c=>{const on=S.done[c.id];return`<span class="pip${on?' on':''}" title="${on?c.bias.name.replace(/"/g,''):'Not found yet'}"></span>`;}).join('');}
+const numOf=i=>i?`${String(i).padStart(2,'0')} / ${CH.length-1}`:'';
+function section(i){let s=$('#ch-'+CH[i].id);if(!s){s=el(`<section id="ch-${CH[i].id}"></section>`);main.appendChild(s);}return s;}
+async function nameCard(body,c,verdict){
+  await wait(700);
+  const letters=c.bias.name.split(' ');let k=0;
+  const html=letters.map(w=>`<span class="w">${[...w].map(ch=>`<span style="animation-delay:${700+(k++)*60}ms">${ch}</span>`).join('')}</span>`).join(' ');
+  const end=700+k*60+300;
+  add(body,`<div class="named"><div class="named-label">This trap has a name</div><h3 class="stamp" aria-label="${c.bias.name}">${html}</h3>
+    <p class="def" style="animation-delay:${end}ms">${c.bias.def}</p><p class="verdict" style="animation-delay:${end+600}ms">${verdict}</p></div>`);
+  await wait(end+1200);
+}
+function mount(i){
+  const c=CH[i],s=section(i);s.className='ch';
+  s.innerHTML=`<div class="ch-num">${numOf(i)}</div><h2>${c.title}</h2><div class="body"></div>`;
+  const body=$('.body',s);
+  const done=async(caught,verdict)=>{
+    S.done[c.id]={caught:!!caught};save();pips();
+    if(c.bias)await nameCard(body,c,verdict||(caught?'It got you this time.':'You slipped past it this time.'));
+    if(i+1<CH.length&&!$('#ch-'+CH[i+1].id)){
+      const b=add(body,`<button class="btn primary">${i?'Next':'Begin'} →</button>`);
+      b.onclick=()=>{b.remove();mount(i+1);requestAnimationFrame(()=>section(i+1).scrollIntoView({behavior:calm?'auto':'smooth',block:'start'}));};
+    }
+  };
+  c.build(body,done);
+}
+function collapsed(i){
+  const c=CH[i],s=section(i);s.className='ch done';
+  s.innerHTML=`<div class="ch-num">${numOf(i)}</div><h2>${c.title}</h2><div class="sum">${c.bias?`<b>${c.bias.name}</b><button class="btn sm ghost">Play again</button>`:''}</div>`;
+  const b=$('button',s);if(b)b.onclick=()=>mount(i);
+}
+pips();
+let i=0;while(i<CH.length-1&&S.done[CH[i].id]&&(i||S.self)){collapsed(i);i++;}
+mount(i);
+})();
+</script>
+</body>
+</html>
